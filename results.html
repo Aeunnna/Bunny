@@ -133,6 +133,9 @@
 
       .game-tabs {
         width: fit-content;
+        max-width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
         gap: 8px;
         margin-bottom: 14px;
         padding: 6px;
@@ -143,7 +146,7 @@
 
       .tab,
       .action-button {
-        min-height: 42px;
+        min-height: 44px;
         padding: 0 18px;
         border: 1px solid transparent;
         border-radius: 999px;
@@ -302,25 +305,38 @@
         width: min(100%, 440px);
         aspect-ratio: 1;
         grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(4, minmax(0, 1fr));
         gap: clamp(5px, 1.5vw, 10px);
         margin: 22px auto 0;
         padding: clamp(7px, 2vw, 12px);
         border-radius: 14px;
         background: #617461;
-        touch-action: manipulation;
+        touch-action: none;
       }
 
-      .cozy-tile {
+      .cozy-cell {
         display: grid;
         min-width: 0;
         aspect-ratio: 1;
         place-items: center;
         border-radius: 8px;
         background: rgb(7 16 10 / 32%);
+      }
+
+      .cozy-tile {
+        display: grid;
+        min-width: 0;
+        width: 100%;
+        height: 100%;
+        place-items: center;
+        border-radius: 8px;
+        background: #263d2b;
         color: #fff;
         font-size: clamp(17px, 6vw, 38px);
         font-weight: 800;
         letter-spacing: -0.06em;
+        pointer-events: none;
+        will-change: transform;
       }
 
       .cozy-tile[data-value="0"] {
@@ -357,7 +373,7 @@
 
       .cozy-controls .action-button {
         min-width: 48px;
-        min-height: 42px;
+        min-height: 48px;
         padding: 0;
         border-radius: 10px;
         font-size: 18px;
@@ -413,13 +429,21 @@
         }
 
         .tab {
+          min-width: 0;
+          flex: 1;
           min-height: 38px;
-          padding: 0 10px;
-          font-size: 12px;
+          padding: 0 7px;
+          font-size: 11px;
+        }
+
+        .game-tabs {
+          width: 100%;
+          gap: 4px;
         }
 
         .game-heading {
           align-items: flex-start;
+          flex-wrap: wrap;
         }
 
         .cozy-scoreline {
@@ -483,9 +507,10 @@
         <div class="runner-stage">
           <canvas id="runner-canvas" width="800" height="250" aria-label="Bunny runner game. Press Space or Arrow Up to jump."></canvas>
         </div>
-        <p class="runner-hint">Press Space or ↑ to jump, or use the button. On touch screens, tap the game.</p>
+        <p class="runner-hint">Press Space or ↑ to jump. On touch screens, tap the game or use Hop.</p>
         <div class="game-actions">
           <button class="action-button" id="runner-start" type="button">Start running</button>
+          <button class="action-button" id="runner-jump" type="button">Hop!</button>
         </div>
       </section>
 
@@ -516,7 +541,7 @@
           </div>
         </div>
         <div class="cozy-board" id="cozy-board" role="grid" tabindex="0" aria-label="Cozy 2048 game board"></div>
-        <p class="cozy-status" id="cozy-status" aria-live="polite">Use arrow keys or the buttons to move tiles.</p>
+        <p class="cozy-status" id="cozy-status" aria-live="polite">Swipe or drag the board, focus it for arrow keys, or tap a direction.</p>
         <div class="cozy-controls" aria-label="Move tiles">
           <button class="action-button" type="button" data-direction="up" aria-label="Move up">↑</button>
           <button class="action-button" type="button" data-direction="left" aria-label="Move left">←</button>
@@ -731,6 +756,7 @@
       }
 
       runnerStart.addEventListener("click", startRun);
+      document.querySelector("#runner-jump").addEventListener("click", jump);
       canvas.addEventListener("pointerdown", jump);
       document.addEventListener("keydown", (event) => {
         if (panels[0].hidden || (event.code !== "Space" && event.key !== "ArrowUp")) return;
@@ -835,24 +861,72 @@
         const emptyCells = cozyBoard
           .map((value, index) => value === 0 ? index : -1)
           .filter((index) => index !== -1);
-        if (emptyCells.length === 0) return;
+        if (emptyCells.length === 0) return null;
         const index = emptyCells[Math.floor(Math.random() * emptyCells.length)];
         cozyBoard[index] = Math.random() < 0.9 ? 2 : 4;
+        return index;
       }
 
-      function renderCozyBoard() {
+      function renderCozyBoard(movements = [], spawnedIndex = null) {
         cozyBoardElement.replaceChildren();
+        const cells = [];
         cozyBoard.forEach((value, index) => {
-          const tile = document.createElement("div");
-          tile.className = "cozy-tile";
-          tile.dataset.value = String(value);
-          tile.setAttribute("role", "gridcell");
-          tile.setAttribute("aria-label", value ? `${value} flower tile` : "Empty");
-          tile.textContent = value ? String(value) : "";
-          cozyBoardElement.append(tile);
+          const cell = document.createElement("div");
+          cell.className = "cozy-cell";
+          cell.setAttribute("role", "gridcell");
+          cell.setAttribute("aria-label", value ? `${value} flower tile` : "Empty");
+          if (value) {
+            const tile = document.createElement("div");
+            tile.className = "cozy-tile";
+            tile.dataset.value = String(value);
+            tile.setAttribute("aria-hidden", "true");
+            tile.textContent = String(value);
+            cell.append(tile);
+          }
+          cells.push(cell);
+          cozyBoardElement.append(cell);
         });
         cozyScoreElement.textContent = `SCORE ${cozyScore}`;
         cozyBestElement.textContent = `BEST ${cozyBest}`;
+
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (prefersReducedMotion) return;
+
+        movements.forEach(({ sourceIndex, destinationIndex, merged }) => {
+          if (sourceIndex === destinationIndex && !merged) return;
+          const tile = cells[destinationIndex].querySelector(".cozy-tile");
+          if (!tile || typeof tile.animate !== "function") return;
+          const source = cells[sourceIndex].getBoundingClientRect();
+          const destination = cells[destinationIndex].getBoundingClientRect();
+          const offset = `translate(${source.left - destination.left}px, ${source.top - destination.top}px)`;
+          const keyframes = merged
+            ? [
+                { transform: `${offset} scale(.9)` },
+                { transform: "translate(0, 0) scale(1.08)", offset: 0.8 },
+                { transform: "translate(0, 0) scale(1)" },
+              ]
+            : [
+                { transform: offset },
+                { transform: "translate(0, 0)" },
+              ];
+          tile.animate(keyframes, {
+            duration: merged ? 170 : 145,
+            easing: "cubic-bezier(.2, .75, .25, 1)",
+          });
+        });
+
+        if (spawnedIndex !== null) {
+          const tile = cells[spawnedIndex].querySelector(".cozy-tile");
+          if (tile && typeof tile.animate === "function") {
+            tile.animate(
+              [
+                { transform: "scale(.55)", opacity: 0 },
+                { transform: "scale(1)", opacity: 1 },
+              ],
+              { duration: 130, delay: 90, easing: "ease-out" },
+            );
+          }
+        }
       }
 
       function hasCozyMoves() {
@@ -863,17 +937,27 @@
         );
       }
 
-      function slideCozyLine(line) {
-        const compact = line.filter((value) => value !== 0);
-        for (let index = 0; index < compact.length - 1; index += 1) {
-          if (compact[index] !== compact[index + 1]) continue;
-          compact[index] *= 2;
-          cozyScore += compact[index];
-          if (compact[index] === 2048) cozyWon = true;
-          compact.splice(index + 1, 1);
+      function slideCozyLine(line, indexes) {
+        const compact = line
+          .map((value, offset) => ({ value, sourceIndex: indexes[offset] }))
+          .filter((tile) => tile.value !== 0);
+        const result = [];
+        for (let index = 0; index < compact.length; index += 1) {
+          const tile = compact[index];
+          if (index + 1 < compact.length && tile.value === compact[index + 1].value) {
+            const value = tile.value * 2;
+            cozyScore += value;
+            if (value === 2048) cozyWon = true;
+            result.push({ value, sourceIndex: tile.sourceIndex, merged: true });
+            index += 1;
+          } else {
+            result.push({ ...tile, merged: false });
+          }
         }
-        while (compact.length < 4) compact.push(0);
-        return compact;
+        while (result.length < 4) {
+          result.push({ value: 0, sourceIndex: null, merged: false });
+        }
+        return result;
       }
 
       function moveCozy(direction) {
@@ -891,18 +975,27 @@
         }
 
         const nextBoard = [...cozyBoard];
+        const movementPlan = [];
         lines.forEach((indexes) => {
-          const movedLine = slideCozyLine(indexes.map((index) => cozyBoard[index]));
-          indexes.forEach((index, offset) => {
-            nextBoard[index] = movedLine[offset];
+          const movedLine = slideCozyLine(indexes.map((index) => cozyBoard[index]), indexes);
+          indexes.forEach((destinationIndex, offset) => {
+            const tile = movedLine[offset];
+            nextBoard[destinationIndex] = tile.value;
+            if (tile.value) {
+              movementPlan.push({
+                sourceIndex: tile.sourceIndex,
+                destinationIndex,
+                merged: tile.merged,
+              });
+            }
           });
         });
 
         if (nextBoard.every((value, index) => value === previousBoard[index])) return;
         cozyBoard = nextBoard;
-        spawnCozyTile();
+        const spawnedIndex = spawnCozyTile();
         cozyBest = Math.max(cozyBest, cozyScore);
-        renderCozyBoard();
+        renderCozyBoard(movementPlan, spawnedIndex);
 
         if (cozyWon) {
           cozyStatus.textContent = "2048! You grew the garden—keep playing or start a new one.";
@@ -923,7 +1016,7 @@
         spawnCozyTile();
         spawnCozyTile();
         renderCozyBoard();
-        cozyStatus.textContent = "Use arrow keys or the buttons to move tiles.";
+        cozyStatus.textContent = "Swipe or drag the board, focus it for arrow keys, or tap a direction.";
       }
 
       cozyBoardElement.addEventListener("keydown", (event) => {
@@ -937,6 +1030,28 @@
         if (!direction) return;
         event.preventDefault();
         moveCozy(direction);
+      });
+
+      let cozySwipeStart = null;
+      cozyBoardElement.addEventListener("pointerdown", (event) => {
+        if (event.button !== undefined && event.button !== 0) return;
+        cozySwipeStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+        cozyBoardElement.focus({ preventScroll: true });
+        cozyBoardElement.setPointerCapture(event.pointerId);
+      });
+      cozyBoardElement.addEventListener("pointerup", (event) => {
+        if (!cozySwipeStart || event.pointerId !== cozySwipeStart.pointerId) return;
+        const deltaX = event.clientX - cozySwipeStart.x;
+        const deltaY = event.clientY - cozySwipeStart.y;
+        cozySwipeStart = null;
+        if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < 22) return;
+        const direction = Math.abs(deltaX) > Math.abs(deltaY)
+          ? deltaX < 0 ? "left" : "right"
+          : deltaY < 0 ? "up" : "down";
+        moveCozy(direction);
+      });
+      cozyBoardElement.addEventListener("pointercancel", () => {
+        cozySwipeStart = null;
       });
 
       document.querySelectorAll("[data-direction]").forEach((button) => {
