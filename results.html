@@ -252,22 +252,48 @@
       }
 
       .memory-card {
+        position: relative;
         display: grid;
         aspect-ratio: 1;
         place-items: center;
         border: 1px solid rgb(255 255 255 / 10%);
         border-radius: 12px;
         background: var(--panel-raised);
-        color: transparent;
         cursor: pointer;
         font-size: clamp(24px, 7vw, 42px);
+        line-height: 1;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        user-select: none;
         transition:
           transform 140ms ease,
           background 140ms ease;
       }
 
-      .memory-card:hover:not(:disabled) {
-        transform: translateY(-2px);
+      .memory-card-back {
+        color: rgb(130 242 160 / 72%);
+        font-size: 0.75em;
+      }
+
+      .memory-card-face {
+        position: absolute;
+        visibility: hidden;
+      }
+
+      .memory-card[aria-pressed="true"] .memory-card-face,
+      .memory-card:disabled .memory-card-face {
+        visibility: visible;
+      }
+
+      .memory-card[aria-pressed="true"] .memory-card-back,
+      .memory-card:disabled .memory-card-back {
+        visibility: hidden;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .memory-card:hover:not(:disabled) {
+          transform: translateY(-2px);
+        }
       }
 
       .memory-card[aria-pressed="true"],
@@ -801,7 +827,15 @@
           card.dataset.symbol = symbol;
           card.setAttribute("aria-label", `Hidden card ${index + 1}`);
           card.setAttribute("aria-pressed", "false");
-          card.textContent = symbol;
+          const back = document.createElement("span");
+          back.className = "memory-card-back";
+          back.setAttribute("aria-hidden", "true");
+          back.textContent = "✳";
+          const face = document.createElement("span");
+          face.className = "memory-card-face";
+          face.setAttribute("aria-hidden", "true");
+          face.textContent = symbol;
+          card.append(back, face);
           card.addEventListener("click", () => revealCard(card));
           memoryBoard.append(card);
         });
@@ -823,6 +857,8 @@
         if (card.dataset.symbol === firstCard.dataset.symbol) {
           card.disabled = true;
           firstCard.disabled = true;
+          card.setAttribute("aria-label", `Matched ${card.dataset.symbol}`);
+          firstCard.setAttribute("aria-label", `Matched ${firstCard.dataset.symbol}`);
           firstCard = null;
           matchedPairs += 1;
           memoryStatus.textContent = matchedPairs === symbols.length
@@ -834,14 +870,14 @@
         lockBoard = true;
         const previousCard = firstCard;
         firstCard = null;
-        memoryStatus.textContent = "Not a pair—try to remember them.";
+        memoryStatus.textContent = "Not a pair. Both cards will turn over in a moment.";
         mismatchTimer = window.setTimeout(() => {
           [previousCard, card].forEach((item) => {
             item.setAttribute("aria-pressed", "false");
             item.setAttribute("aria-label", "Hidden card");
           });
           lockBoard = false;
-        }, 750);
+        }, 1200);
       }
 
       document.querySelector("#memory-restart").addEventListener("click", createMemoryGame);
