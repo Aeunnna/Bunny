@@ -287,6 +287,82 @@
         text-align: center;
       }
 
+      .cozy-scoreline {
+        display: flex;
+        justify-content: flex-end;
+        gap: 18px;
+        color: var(--green);
+        font-family: "Courier New", monospace;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .cozy-board {
+        display: grid;
+        width: min(100%, 440px);
+        aspect-ratio: 1;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(5px, 1.5vw, 10px);
+        margin: 22px auto 0;
+        padding: clamp(7px, 2vw, 12px);
+        border-radius: 14px;
+        background: #617461;
+        touch-action: manipulation;
+      }
+
+      .cozy-tile {
+        display: grid;
+        min-width: 0;
+        aspect-ratio: 1;
+        place-items: center;
+        border-radius: 8px;
+        background: rgb(7 16 10 / 32%);
+        color: #fff;
+        font-size: clamp(17px, 6vw, 38px);
+        font-weight: 800;
+        letter-spacing: -0.06em;
+      }
+
+      .cozy-tile[data-value="0"] {
+        color: transparent;
+      }
+
+      .cozy-tile[data-value="2"] { background: #e7f2d9; color: #35523a; }
+      .cozy-tile[data-value="4"] { background: #cde9b8; color: #31563b; }
+      .cozy-tile[data-value="8"] { background: #9fdb9e; color: #173c26; }
+      .cozy-tile[data-value="16"] { background: #75cba5; color: #10392c; }
+      .cozy-tile[data-value="32"] { background: #72c4c0; color: #12363b; }
+      .cozy-tile[data-value="64"] { background: #7aaee0; color: #173454; }
+      .cozy-tile[data-value="128"] { background: #c4a4e7; color: #38244f; }
+      .cozy-tile[data-value="256"] { background: #e5a9cf; color: #4a2740; }
+      .cozy-tile[data-value="512"] { background: #f0c27d; color: #50391c; }
+      .cozy-tile[data-value="1024"],
+      .cozy-tile[data-value="2048"] { background: #f4e698; color: #483e16; }
+
+      .cozy-status {
+        min-height: 22px;
+        margin: 15px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        text-align: center;
+      }
+
+      .cozy-controls {
+        display: grid;
+        grid-template-columns: repeat(4, 48px);
+        justify-content: center;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .cozy-controls .action-button {
+        min-width: 48px;
+        min-height: 42px;
+        padding: 0;
+        border-radius: 10px;
+        font-size: 18px;
+      }
+
       .recommendations {
         margin-top: 30px;
       }
@@ -298,7 +374,7 @@
 
       .recommendation-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
         gap: 12px;
       }
 
@@ -338,11 +414,17 @@
 
         .tab {
           min-height: 38px;
-          padding: 0 13px;
+          padding: 0 10px;
+          font-size: 12px;
         }
 
         .game-heading {
           align-items: flex-start;
+        }
+
+        .cozy-scoreline {
+          width: 100%;
+          justify-content: flex-start;
         }
 
         .recommendation-grid {
@@ -375,7 +457,6 @@
         <h1 id="page-title">Welcome to the garden.</h1>
         <p class="intro-copy">
           Pick a little game, settle in, and see how far your paws can take you.
-          No downloads or sign-in needed.
         </p>
       </section>
 
@@ -385,6 +466,9 @@
         </button>
         <button class="tab" id="memory-tab" type="button" role="tab" aria-selected="false" aria-controls="memory-panel" tabindex="-1">
           Memory Garden
+        </button>
+        <button class="tab" id="cozy-tab" type="button" role="tab" aria-selected="false" aria-controls="cozy-panel" tabindex="-1">
+          Cozy 2048
         </button>
       </div>
 
@@ -420,16 +504,36 @@
         </div>
       </section>
 
+      <section class="game-panel" id="cozy-panel" role="tabpanel" aria-labelledby="cozy-tab" hidden>
+        <div class="game-heading">
+          <div>
+            <h2>Grow a little garden.</h2>
+            <p>Slide matching flower tiles together. Can you reach 2048?</p>
+          </div>
+          <div class="cozy-scoreline">
+            <span id="cozy-score">SCORE 0</span>
+            <span id="cozy-best">BEST 0</span>
+          </div>
+        </div>
+        <div class="cozy-board" id="cozy-board" role="grid" tabindex="0" aria-label="Cozy 2048 game board"></div>
+        <p class="cozy-status" id="cozy-status" aria-live="polite">Use arrow keys or the buttons to move tiles.</p>
+        <div class="cozy-controls" aria-label="Move tiles">
+          <button class="action-button" type="button" data-direction="up" aria-label="Move up">↑</button>
+          <button class="action-button" type="button" data-direction="left" aria-label="Move left">←</button>
+          <button class="action-button" type="button" data-direction="down" aria-label="Move down">↓</button>
+          <button class="action-button" type="button" data-direction="right" aria-label="Move right">→</button>
+        </div>
+        <div class="game-actions">
+          <button class="action-button" id="cozy-restart" type="button">New garden</button>
+        </div>
+      </section>
+
       <section class="recommendations" aria-labelledby="recommendations-title">
-        <h2 id="recommendations-title">More tiny-game ideas</h2>
+        <h2 id="recommendations-title">Another tiny-game idea</h2>
         <div class="recommendation-grid">
           <article class="recommendation">
             <strong>Word Bloom</strong>
             <p>A short daily word puzzle, with a new garden-themed word to guess.</p>
-          </article>
-          <article class="recommendation">
-            <strong>Cozy 2048</strong>
-            <p>Combine matching flowers on a small grid and grow a little garden.</p>
           </article>
         </div>
       </section>
@@ -716,6 +820,130 @@
 
       document.querySelector("#memory-restart").addEventListener("click", createMemoryGame);
       createMemoryGame();
+
+      const cozyBoardElement = document.querySelector("#cozy-board");
+      const cozyScoreElement = document.querySelector("#cozy-score");
+      const cozyBestElement = document.querySelector("#cozy-best");
+      const cozyStatus = document.querySelector("#cozy-status");
+      let cozyBoard = Array(16).fill(0);
+      let cozyScore = 0;
+      let cozyBest = 0;
+      let cozyWon = false;
+      let cozyGameOver = false;
+
+      function spawnCozyTile() {
+        const emptyCells = cozyBoard
+          .map((value, index) => value === 0 ? index : -1)
+          .filter((index) => index !== -1);
+        if (emptyCells.length === 0) return;
+        const index = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+        cozyBoard[index] = Math.random() < 0.9 ? 2 : 4;
+      }
+
+      function renderCozyBoard() {
+        cozyBoardElement.replaceChildren();
+        cozyBoard.forEach((value, index) => {
+          const tile = document.createElement("div");
+          tile.className = "cozy-tile";
+          tile.dataset.value = String(value);
+          tile.setAttribute("role", "gridcell");
+          tile.setAttribute("aria-label", value ? `${value} flower tile` : "Empty");
+          tile.textContent = value ? String(value) : "";
+          cozyBoardElement.append(tile);
+        });
+        cozyScoreElement.textContent = `SCORE ${cozyScore}`;
+        cozyBestElement.textContent = `BEST ${cozyBest}`;
+      }
+
+      function hasCozyMoves() {
+        if (cozyBoard.includes(0)) return true;
+        return cozyBoard.some((value, index) =>
+          (index % 4 < 3 && value === cozyBoard[index + 1]) ||
+          (index < 12 && value === cozyBoard[index + 4]),
+        );
+      }
+
+      function slideCozyLine(line) {
+        const compact = line.filter((value) => value !== 0);
+        for (let index = 0; index < compact.length - 1; index += 1) {
+          if (compact[index] !== compact[index + 1]) continue;
+          compact[index] *= 2;
+          cozyScore += compact[index];
+          if (compact[index] === 2048) cozyWon = true;
+          compact.splice(index + 1, 1);
+        }
+        while (compact.length < 4) compact.push(0);
+        return compact;
+      }
+
+      function moveCozy(direction) {
+        if (cozyGameOver) return;
+        const previousBoard = [...cozyBoard];
+        const lines = [];
+        for (let line = 0; line < 4; line += 1) {
+          const indexes = Array.from({ length: 4 }, (_, offset) => {
+            if (direction === "left") return line * 4 + offset;
+            if (direction === "right") return line * 4 + (3 - offset);
+            if (direction === "up") return offset * 4 + line;
+            return (3 - offset) * 4 + line;
+          });
+          lines.push(indexes);
+        }
+
+        const nextBoard = [...cozyBoard];
+        lines.forEach((indexes) => {
+          const movedLine = slideCozyLine(indexes.map((index) => cozyBoard[index]));
+          indexes.forEach((index, offset) => {
+            nextBoard[index] = movedLine[offset];
+          });
+        });
+
+        if (nextBoard.every((value, index) => value === previousBoard[index])) return;
+        cozyBoard = nextBoard;
+        spawnCozyTile();
+        cozyBest = Math.max(cozyBest, cozyScore);
+        renderCozyBoard();
+
+        if (cozyWon) {
+          cozyStatus.textContent = "2048! You grew the garden—keep playing or start a new one.";
+          cozyWon = false;
+        } else if (!hasCozyMoves()) {
+          cozyGameOver = true;
+          cozyStatus.textContent = `No moves left. Final score: ${cozyScore}. Start a new garden to play again.`;
+        } else {
+          cozyStatus.textContent = `Score ${cozyScore}. Keep combining the flowers!`;
+        }
+      }
+
+      function startCozyGame() {
+        cozyBoard = Array(16).fill(0);
+        cozyScore = 0;
+        cozyWon = false;
+        cozyGameOver = false;
+        spawnCozyTile();
+        spawnCozyTile();
+        renderCozyBoard();
+        cozyStatus.textContent = "Use arrow keys or the buttons to move tiles.";
+      }
+
+      cozyBoardElement.addEventListener("keydown", (event) => {
+        const directions = {
+          ArrowUp: "up",
+          ArrowLeft: "left",
+          ArrowDown: "down",
+          ArrowRight: "right",
+        };
+        const direction = directions[event.key];
+        if (!direction) return;
+        event.preventDefault();
+        moveCozy(direction);
+      });
+
+      document.querySelectorAll("[data-direction]").forEach((button) => {
+        button.addEventListener("click", () => moveCozy(button.dataset.direction));
+      });
+      document.querySelector("#cozy-restart").addEventListener("click", startCozyGame);
+      startCozyGame();
     </script>
   </body>
 </html>
