@@ -1,0 +1,1295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Find a little inspiration for whatever your day sounds like."
+    />
+    <meta name="theme-color" content="#121212" />
+    <title>Garden FM · Find your sound</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+        color: #fff;
+        background: #000;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        --surface: #121212;
+        --surface-raised: #242424;
+        --muted: #a7a7a7;
+        --green: #63e596;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        height: 100vh;
+        min-height: 580px;
+        margin: 0;
+        overflow: hidden;
+        background: #000;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        color: inherit;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+
+      .app {
+        display: grid;
+        width: 100%;
+        height: 100%;
+        grid-template-columns: 244px minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) 92px;
+        gap: 8px;
+        padding: 8px;
+      }
+
+      .sidebar {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .sidebar-panel,
+      .main-panel,
+      .player {
+        background: var(--surface);
+      }
+
+      .sidebar-panel {
+        border-radius: 8px;
+      }
+
+      .primary-nav {
+        display: grid;
+        gap: 8px;
+        padding: 14px 18px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 8px;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--green);
+        color: #08120b;
+        font-size: 17px;
+      }
+
+      .nav-link {
+        display: flex;
+        min-height: 42px;
+        align-items: center;
+        gap: 16px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 650;
+        text-align: left;
+        text-decoration: none;
+        transition: color 140ms ease;
+      }
+
+      .nav-link:hover,
+      .nav-link[aria-current="page"] {
+        color: #fff;
+      }
+
+      .nav-icon {
+        width: 22px;
+        height: 22px;
+        flex: 0 0 22px;
+        fill: currentColor;
+      }
+
+      .library {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        padding: 17px 16px;
+      }
+
+      .library-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+
+      .library-toggle,
+      .icon-button,
+      .round-button,
+      .player-control,
+      .play-button,
+      .genre-chip {
+        display: inline-grid;
+        place-items: center;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .library-toggle {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 0;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .library-toggle:hover,
+      .icon-button:hover,
+      .player-control:hover {
+        color: #fff;
+      }
+
+      .library-toggle .nav-icon {
+        width: 21px;
+        height: 21px;
+      }
+
+      .icon-button {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        color: var(--muted);
+      }
+
+      .icon-button svg,
+      .round-button svg,
+      .player-control svg {
+        width: 19px;
+        height: 19px;
+        fill: currentColor;
+      }
+
+      .library-prompt {
+        margin-top: 6px;
+        padding: 17px 15px;
+        border-radius: 8px;
+        background: #242424;
+      }
+
+      .library-prompt strong {
+        display: block;
+        margin-bottom: 7px;
+        font-size: 14px;
+      }
+
+      .library-prompt p {
+        margin: 0 0 15px;
+        color: #d3d3d3;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .small-pill {
+        min-height: 32px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 999px;
+        background: #fff;
+        color: #111;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 750;
+        transition: transform 140ms ease;
+      }
+
+      .small-pill:hover {
+        transform: scale(1.04);
+      }
+
+      .sidebar-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: auto;
+        padding: 22px 4px 4px;
+      }
+
+      .sidebar-footer a {
+        color: #777;
+        font-size: 10px;
+        text-decoration: none;
+      }
+
+      .sidebar-footer a:hover {
+        color: #ccc;
+        text-decoration: underline;
+      }
+
+      .main-panel {
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        border-radius: 8px;
+        background:
+          linear-gradient(180deg, rgb(81 108 78 / 66%) 0, rgb(36 45 34 / 35%) 250px, #121212 410px),
+          #121212;
+        scrollbar-color: #626262 transparent;
+        scrollbar-width: thin;
+      }
+
+      .topbar {
+        position: sticky;
+        z-index: 2;
+        top: 0;
+        display: flex;
+        min-height: 64px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 26px;
+        background: rgb(26 36 26 / 84%);
+        backdrop-filter: blur(14px);
+      }
+
+      .history-controls,
+      .account-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .round-button {
+        width: 33px;
+        height: 33px;
+        border-radius: 50%;
+        background: rgb(0 0 0 / 55%);
+        color: #fff;
+      }
+
+      .round-button svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .search-box {
+        display: flex;
+        width: min(100%, 360px);
+        height: 42px;
+        align-items: center;
+        gap: 10px;
+        padding: 0 14px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: #fff;
+        color: #121212;
+      }
+
+      .search-box:focus-within {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+
+      .search-box svg {
+        width: 20px;
+        height: 20px;
+        flex: 0 0 20px;
+        fill: currentColor;
+      }
+
+      .search-box input {
+        width: 100%;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: #121212;
+        font-size: 13px;
+      }
+
+      .search-box input::placeholder {
+        color: #686868;
+      }
+
+      .account-controls .small-pill {
+        min-height: 34px;
+        padding: 0 15px;
+      }
+
+      .profile-button {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border: 4px solid rgb(0 0 0 / 48%);
+        border-radius: 50%;
+        background: #ddb8ee;
+        color: #34203e;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .content {
+        padding: 18px 26px 35px;
+      }
+
+      .greeting {
+        margin: 0 0 17px;
+        font-size: clamp(24px, 3vw, 32px);
+        font-weight: 750;
+        letter-spacing: -0.045em;
+      }
+
+      .quick-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px 14px;
+        margin-bottom: 36px;
+      }
+
+      .quick-card {
+        display: flex;
+        min-width: 0;
+        min-height: 68px;
+        align-items: center;
+        gap: 13px;
+        overflow: hidden;
+        padding: 0 12px 0 0;
+        border: 0;
+        border-radius: 5px;
+        background: rgb(255 255 255 / 10%);
+        cursor: pointer;
+        text-align: left;
+        transition: background 160ms ease;
+      }
+
+      .quick-card:hover {
+        background: rgb(255 255 255 / 18%);
+      }
+
+      .quick-card .art {
+        width: 68px;
+        height: 68px;
+        flex: 0 0 68px;
+        border-radius: 4px 0 0 4px;
+        font-size: 23px;
+      }
+
+      .quick-card strong {
+        min-width: 0;
+        overflow: hidden;
+        font-size: 13px;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .quick-card .play-button {
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        margin-left: auto;
+        border-radius: 50%;
+        background: var(--green);
+        color: #06210f;
+        opacity: 0;
+        transform: translateY(5px);
+        transition:
+          opacity 150ms ease,
+          transform 150ms ease;
+      }
+
+      .quick-card:hover .play-button,
+      .quick-card:focus-visible .play-button {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .play-button svg {
+        width: 17px;
+        height: 17px;
+        fill: currentColor;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 0 0 17px;
+      }
+
+      .section-heading h2 {
+        margin: 0;
+        font-size: 21px;
+        font-weight: 750;
+        letter-spacing: -0.035em;
+      }
+
+      .section-heading a {
+        color: #b3b3b3;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .section-heading a:hover {
+        color: #fff;
+        text-decoration: underline;
+      }
+
+      .genre-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 16px;
+      }
+
+      .genre-chip {
+        min-height: 31px;
+        padding: 0 13px;
+        border: 1px solid rgb(255 255 255 / 15%);
+        border-radius: 999px;
+        background: rgb(0 0 0 / 20%);
+        color: #eee;
+        font-size: 12px;
+        transition:
+          background 140ms ease,
+          color 140ms ease;
+      }
+
+      .genre-chip:hover,
+      .genre-chip[aria-pressed="true"] {
+        border-color: #fff;
+        background: #fff;
+        color: #111;
+      }
+
+      .album-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 17px;
+      }
+
+      .album-card {
+        min-width: 0;
+        padding: 12px;
+        border-radius: 7px;
+        background: #181818;
+        cursor: pointer;
+        transition: background 160ms ease;
+      }
+
+      .album-card:hover,
+      .album-card:focus-within {
+        background: #282828;
+      }
+
+      .album-card[hidden],
+      .quick-card[hidden] {
+        display: none;
+      }
+
+      .art {
+        position: relative;
+        display: grid;
+        aspect-ratio: 1;
+        overflow: hidden;
+        place-items: center;
+        border-radius: 5px;
+        box-shadow: 0 8px 18px rgb(0 0 0 / 24%);
+        color: rgb(255 255 255 / 90%);
+        font-size: 42px;
+        isolation: isolate;
+      }
+
+      .art::before,
+      .art::after {
+        position: absolute;
+        z-index: -1;
+        border: 1px solid rgb(255 255 255 / 20%);
+        border-radius: 50%;
+        content: "";
+      }
+
+      .art::before {
+        width: 112%;
+        aspect-ratio: 1;
+        transform: translate(22%, 18%);
+      }
+
+      .art::after {
+        width: 74%;
+        aspect-ratio: 1;
+        transform: translate(-27%, -22%);
+      }
+
+      .art-sunrise { background: linear-gradient(145deg, #f8b96d, #ef6c59 52%, #8a345d); }
+      .art-night { background: linear-gradient(145deg, #263c9d, #7669c8 48%, #e8a4c8); }
+      .art-garden { background: linear-gradient(145deg, #b4dc82, #428b64 51%, #1b4b50); }
+      .art-blue { background: linear-gradient(145deg, #a4d8ed, #4f85c6 52%, #34396c); }
+      .art-gold { background: linear-gradient(145deg, #ffe09a, #e8954d 50%, #a84355); }
+      .art-rose { background: linear-gradient(145deg, #f3b4bd, #c45c8b 50%, #693b73); }
+      .art-lilac { background: linear-gradient(145deg, #d3b3f0, #7863b7 50%, #374073); }
+      .art-mint { background: linear-gradient(145deg, #a4e0c9, #399a96 50%, #295670); }
+
+      .album-card .play-button {
+        position: absolute;
+        right: 9px;
+        bottom: 9px;
+        width: 43px;
+        height: 43px;
+        box-shadow: 0 5px 12px rgb(0 0 0 / 30%);
+        opacity: 0;
+        transform: translateY(7px);
+        transition:
+          opacity 150ms ease,
+          transform 150ms ease;
+      }
+
+      .album-card:hover .play-button,
+      .album-card:focus-within .play-button {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .album-card h3 {
+        overflow: hidden;
+        margin: 13px 0 6px;
+        font-size: 13px;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .album-card p {
+        display: -webkit-box;
+        overflow: hidden;
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+
+      .empty-state {
+        display: none;
+        padding: 32px 0 60px;
+        color: var(--muted);
+        font-size: 14px;
+        text-align: center;
+      }
+
+      .empty-state.visible {
+        display: block;
+      }
+
+      .player {
+        z-index: 3;
+        display: grid;
+        min-width: 0;
+        grid-column: 1 / -1;
+        grid-template-columns: minmax(160px, 1fr) minmax(250px, 1.4fr) minmax(160px, 1fr);
+        align-items: center;
+        gap: 16px;
+        padding: 0 16px;
+        background: #000;
+      }
+
+      .now-playing {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .mini-art {
+        display: grid;
+        width: 54px;
+        height: 54px;
+        flex: 0 0 54px;
+        place-items: center;
+        border-radius: 4px;
+        font-size: 22px;
+      }
+
+      .track-copy {
+        min-width: 0;
+      }
+
+      .track-copy strong,
+      .track-copy span {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .track-copy strong {
+        margin-bottom: 4px;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .track-copy span {
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .like-button {
+        color: var(--green);
+      }
+
+      .player-center {
+        display: grid;
+        width: min(100%, 620px);
+        justify-self: center;
+        gap: 7px;
+      }
+
+      .transport {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 17px;
+      }
+
+      .player-control {
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        color: #b3b3b3;
+      }
+
+      .player-control svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .player-control.active {
+        color: var(--green);
+      }
+
+      .play-toggle {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        color: #000;
+        cursor: pointer;
+        transition: transform 120ms ease;
+      }
+
+      .play-toggle:hover {
+        transform: scale(1.08);
+      }
+
+      .play-toggle svg {
+        width: 17px;
+        height: 17px;
+        fill: currentColor;
+      }
+
+      .timeline {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr) 32px;
+        align-items: center;
+        gap: 8px;
+        color: #a7a7a7;
+        font-size: 9px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      input[type="range"] {
+        height: 4px;
+        margin: 0;
+        border-radius: 999px;
+        accent-color: #fff;
+        cursor: pointer;
+      }
+
+      input[type="range"]:hover {
+        accent-color: var(--green);
+      }
+
+      .extra-controls {
+        display: flex;
+        align-items: center;
+        justify-self: end;
+        gap: 9px;
+      }
+
+      .extra-controls .player-control svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .volume {
+        width: 88px;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+
+      @media (max-width: 1050px) {
+        .album-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .quick-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 760px) {
+        .app {
+          grid-template-columns: 64px minmax(0, 1fr);
+          gap: 6px;
+          padding: 6px;
+        }
+
+        .primary-nav {
+          justify-items: center;
+          padding: 14px 4px;
+        }
+
+        .brand {
+          margin-bottom: 10px;
+        }
+
+        .brand-name,
+        .nav-label,
+        .library-toggle span,
+        .library-prompt,
+        .sidebar-footer {
+          display: none;
+        }
+
+        .nav-link {
+          justify-content: center;
+          width: 48px;
+        }
+
+        .library {
+          align-items: center;
+          padding: 14px 4px;
+        }
+
+        .library-heading {
+          justify-content: center;
+          margin: 0;
+        }
+
+        .library-toggle {
+          justify-content: center;
+        }
+
+        .library-toggle .nav-icon {
+          width: 24px;
+          height: 24px;
+        }
+
+        .topbar {
+          padding: 10px 16px;
+        }
+
+        .content {
+          padding: 16px;
+        }
+
+        .album-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 12px;
+        }
+
+        .album-card {
+          padding: 9px;
+        }
+
+        .account-controls .small-pill {
+          display: none;
+        }
+
+        .player {
+          grid-template-columns: minmax(100px, 1fr) minmax(160px, 1.2fr) minmax(35px, 0.4fr);
+          gap: 8px;
+          padding: 0 8px;
+        }
+
+        .extra-controls .player-control,
+        .volume,
+        .extra-controls svg[data-hide-mobile] {
+          display: none;
+        }
+      }
+
+      @media (max-width: 500px) {
+        .quick-grid {
+          grid-template-columns: 1fr;
+          gap: 7px;
+        }
+
+        .quick-card {
+          min-height: 57px;
+        }
+
+        .quick-card .art {
+          width: 57px;
+          height: 57px;
+          flex-basis: 57px;
+        }
+
+        .album-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .history-controls {
+          display: none;
+        }
+
+        .topbar {
+          gap: 8px;
+        }
+
+        .search-box {
+          height: 38px;
+        }
+
+        .player {
+          grid-template-columns: minmax(100px, 1fr) minmax(125px, 1fr) 28px;
+        }
+
+        .mini-art {
+          width: 42px;
+          height: 42px;
+          flex-basis: 42px;
+        }
+
+        .now-playing {
+          gap: 7px;
+        }
+
+        .like-button,
+        .extra-controls {
+          display: none;
+        }
+
+        .transport {
+          gap: 8px;
+        }
+
+        .transport .player-control:nth-of-type(1),
+        .transport .player-control:nth-of-type(3) {
+          display: none;
+        }
+
+        .timeline {
+          grid-template-columns: 25px minmax(0, 1fr) 25px;
+          gap: 4px;
+          font-size: 8px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" aria-label="Sidebar">
+        <nav class="sidebar-panel primary-nav" aria-label="Main navigation">
+          <a class="brand" href="index.html" aria-label="Garden FM home">
+            <span class="brand-mark" aria-hidden="true">♫</span>
+            <span class="brand-name">garden fm</span>
+          </a>
+          <button class="nav-link" type="button" data-view="home" aria-current="page">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 8h-3v9h-5v-6h-3v6H5v-9H3l9-8Z" /></svg>
+            <span class="nav-label">Home</span>
+          </button>
+          <button class="nav-link" type="button" data-search-focus>
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 3a7.8 7.8 0 1 0 4.77 13.97l4.23 4.22 1.41-1.41-4.22-4.23A7.8 7.8 0 0 0 10.8 3Zm0 2a5.8 5.8 0 1 1 0 11.6 5.8 5.8 0 0 1 0-11.6Z" /></svg>
+            <span class="nav-label">Search</span>
+          </button>
+        </nav>
+
+        <section class="sidebar-panel library" aria-label="Your library">
+          <div class="library-heading">
+            <button class="library-toggle" type="button" data-view="library">
+              <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v2H3V5Zm0 6h18v2H3v-2Zm0 6h12v2H3v-2Z" /></svg>
+              <span>Your Library</span>
+            </button>
+            <button class="icon-button" type="button" aria-label="Create a playlist" title="Create a playlist">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z" /></svg>
+            </button>
+          </div>
+          <div class="library-prompt">
+            <strong>Make it yours</strong>
+            <p>Save the songs and sounds you want to come back to.</p>
+            <button class="small-pill" type="button" data-view="library">Explore music</button>
+          </div>
+          <footer class="sidebar-footer">
+            <a href="index.html">Welcome</a>
+            <a href="#music">About</a>
+            <a href="#music">Privacy</a>
+            <a href="#music">Accessibility</a>
+          </footer>
+        </section>
+      </aside>
+
+      <main class="main-panel" id="music">
+        <header class="topbar">
+          <div class="history-controls" aria-label="Page history">
+            <button class="round-button" type="button" aria-label="Go back" onclick="history.back()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15.4 5.4-1.4-1.4L5 13l9 9 1.4-1.4L7.8 13l7.6-7.6Z" /></svg>
+            </button>
+            <button class="round-button" type="button" aria-label="Go forward" onclick="history.forward()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.6 18.6 1.4 1.4 9-9-9-9-1.4 1.4 7.6 7.6-7.6 7.6Z" /></svg>
+            </button>
+          </div>
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 3a7.8 7.8 0 1 0 4.77 13.97l4.23 4.22 1.41-1.41-4.22-4.23A7.8 7.8 0 0 0 10.8 3Zm0 2a5.8 5.8 0 1 1 0 11.6 5.8 5.8 0 0 1 0-11.6Z" /></svg>
+            <span class="visually-hidden">Search songs and artists</span>
+            <input id="search-input" type="search" placeholder="What do you want to play?" autocomplete="off" />
+          </label>
+          <div class="account-controls">
+            <button class="small-pill" type="button" data-view="library">Explore premium</button>
+            <button class="profile-button" type="button" aria-label="Profile: Bunny">B</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <h1 class="greeting" id="greeting">Good evening</h1>
+          <section aria-label="Jump back in">
+            <div class="quick-grid" id="quick-grid"></div>
+          </section>
+
+          <section aria-labelledby="section-heading">
+            <div class="section-heading">
+              <h2 id="section-heading">Made for your day</h2>
+              <a href="#music" id="show-all">Show all</a>
+            </div>
+            <div class="genre-list" aria-label="Filter by mood">
+              <button class="genre-chip" type="button" data-genre="All" aria-pressed="true">All</button>
+              <button class="genre-chip" type="button" data-genre="Chill" aria-pressed="false">Chill</button>
+              <button class="genre-chip" type="button" data-genre="Focus" aria-pressed="false">Focus</button>
+              <button class="genre-chip" type="button" data-genre="Indie" aria-pressed="false">Indie</button>
+              <button class="genre-chip" type="button" data-genre="Feel good" aria-pressed="false">Feel good</button>
+            </div>
+            <div class="album-grid" id="album-grid"></div>
+            <p class="empty-state" id="empty-state">No matches yet. Try another search or mood.</p>
+          </section>
+        </div>
+      </main>
+
+      <footer class="player" aria-label="Music player">
+        <div class="now-playing">
+          <div class="mini-art art art-sunrise" id="player-art" aria-hidden="true">☼</div>
+          <div class="track-copy">
+            <strong id="player-title">Soft Focus</strong>
+            <span id="player-artist">Mira Sol</span>
+          </div>
+          <button class="player-control like-button" type="button" aria-label="Save Soft Focus" title="Save track">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35 10.55 20C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09A5.98 5.98 0 0 1 16.5 3C19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.51L12 21.35Z" /></svg>
+          </button>
+        </div>
+
+        <div class="player-center">
+          <div class="transport">
+            <button class="player-control" type="button" aria-label="Shuffle" title="Shuffle">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3h4v4h-2V6.41l-4.29 4.3-1.42-1.42 4.3-4.29H17V3ZM3 7h3.5c1.37 0 2.66.62 3.52 1.68l5.96 7.3c.48.59 1.19.92 1.97.92H21v2h-3.05a4.55 4.55 0 0 1-3.52-1.68l-5.96-7.3A2.55 2.55 0 0 0 6.5 9H3V7Zm0 10h3.5c.77 0 1.49-.34 1.97-.92l1.18-1.45 1.42 1.42-1.05 1.28A4.55 4.55 0 0 1 6.5 19H3v-2Zm14-3h2v1.59l1.29-1.3 1.42 1.42-4.3 4.29H17v-2h1.59L17 16.41V14Z" /></svg>
+            </button>
+            <button class="player-control" id="previous-track" type="button" aria-label="Previous track" title="Previous track">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6V5Zm13 0v14L9 12l10-7Z" /></svg>
+            </button>
+            <button class="play-toggle" id="play-toggle" type="button" aria-label="Play">
+              <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z" /></svg>
+            </button>
+            <button class="player-control" id="next-track" type="button" aria-label="Next track" title="Next track">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2V5ZM5 5l10 7-10 7V5Z" /></svg>
+            </button>
+            <button class="player-control" type="button" aria-label="Repeat" title="Repeat">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-2-2 1.4-1.4L22 8l-4.6 4.4L16 11l2-2H7a2 2 0 0 0-2 2v1H3v-1a4 4 0 0 1 4-4Zm10 10H6l2 2-1.4 1.4L2 16l4.6-4.4L8 13l-2 2h11a2 2 0 0 0 2-2v-1h2v1a4 4 0 0 1-4 4Z" /></svg>
+            </button>
+          </div>
+          <div class="timeline">
+            <span id="elapsed-time">0:00</span>
+            <label class="visually-hidden" for="seek">Track progress</label>
+            <input id="seek" type="range" min="0" max="198" value="0" />
+            <span id="duration">3:18</span>
+          </div>
+        </div>
+
+        <div class="extra-controls">
+          <button class="player-control" type="button" aria-label="Lyrics" title="Lyrics">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v2H4V5Zm0 5h16v2H4v-2Zm0 5h10v2H4v-2Z" /></svg>
+          </button>
+          <button class="player-control" type="button" aria-label="Queue" title="Queue">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h14v2H3V5Zm0 5h14v2H3v-2Zm0 5h8v2H3v-2Zm13 4v-8l6 4-6 4Z" /></svg>
+          </button>
+          <button class="player-control" type="button" aria-label="Volume" title="Volume">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05a4.5 4.5 0 0 0 2.5-4.02ZM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54Z" /></svg>
+          </button>
+          <label class="visually-hidden" for="volume">Volume</label>
+          <input class="volume" id="volume" type="range" min="0" max="100" value="70" />
+        </div>
+        <p class="visually-hidden" id="player-announcement" aria-live="polite"></p>
+      </footer>
+    </div>
+
+    <script>
+      const tracks = [
+        { title: "Soft Focus", artist: "Mira Sol", genre: "Chill", mood: "A softer place to land", art: "art-sunrise", symbol: "☼", duration: 198 },
+        { title: "Blue Hour Drive", artist: "The Slow Comets", genre: "Indie", mood: "Windows down, world on pause", art: "art-night", symbol: "☾", duration: 224 },
+        { title: "Little Green Things", artist: "June & Fern", genre: "Feel good", mood: "For growing at your own pace", art: "art-garden", symbol: "✿", duration: 187 },
+        { title: "Cloud Study No. 4", artist: "North Window", genre: "Focus", mood: "A quiet corner for your thoughts", art: "art-blue", symbol: "◌", duration: 241 },
+        { title: "Golden, Slowly", artist: "Daydream Arcade", genre: "Feel good", mood: "A little light goes a long way", art: "art-gold", symbol: "✺", duration: 206 },
+        { title: "Almost Home", artist: "Velvet Pines", genre: "Chill", mood: "Take the long way back", art: "art-rose", symbol: "♡", duration: 193 },
+        { title: "Moonlit Pages", artist: "Luna Park", genre: "Focus", mood: "Soundtrack for getting lost in a book", art: "art-lilac", symbol: "✧", duration: 219 },
+        { title: "Somewhere Soft", artist: "Open Seasons", genre: "Indie", mood: "New songs for familiar feelings", art: "art-mint", symbol: "⌁", duration: 202 },
+      ];
+
+      const quickGrid = document.querySelector("#quick-grid");
+      const albumGrid = document.querySelector("#album-grid");
+      const searchInput = document.querySelector("#search-input");
+      const sectionHeading = document.querySelector("#section-heading");
+      const emptyState = document.querySelector("#empty-state");
+      const playerTitle = document.querySelector("#player-title");
+      const playerArtist = document.querySelector("#player-artist");
+      const playerArt = document.querySelector("#player-art");
+      const playToggle = document.querySelector("#play-toggle");
+      const playIcon = document.querySelector("#play-icon");
+      const seek = document.querySelector("#seek");
+      const durationText = document.querySelector("#duration");
+      const elapsedText = document.querySelector("#elapsed-time");
+      const playerAnnouncement = document.querySelector("#player-announcement");
+      let activeGenre = "All";
+      let currentTrack = 0;
+      let isPlaying = false;
+      let elapsed = 0;
+
+      function playButtonMarkup() {
+        return '<span class="play-button" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5Z" /></svg></span>';
+      }
+
+      tracks.forEach((track, index) => {
+        const quickCard = document.createElement("button");
+        quickCard.className = "quick-card";
+        quickCard.type = "button";
+        quickCard.dataset.track = String(index);
+        quickCard.dataset.searchText = `${track.title} ${track.artist} ${track.genre}`.toLowerCase();
+        quickCard.innerHTML = `<span class="art ${track.art}" aria-hidden="true">${track.symbol}</span><strong>${track.title}</strong>${playButtonMarkup()}`;
+        quickGrid.append(quickCard);
+
+        const albumCard = document.createElement("article");
+        albumCard.className = "album-card";
+        albumCard.dataset.track = String(index);
+        albumCard.dataset.genre = track.genre;
+        albumCard.dataset.searchText = `${track.title} ${track.artist} ${track.genre} ${track.mood}`.toLowerCase();
+        albumCard.tabIndex = 0;
+        albumCard.setAttribute("role", "button");
+        albumCard.setAttribute("aria-label", `Play ${track.title} by ${track.artist}`);
+        albumCard.innerHTML = `<div class="art ${track.art}" aria-hidden="true">${track.symbol}${playButtonMarkup()}</div><h3>${track.title}</h3><p>${track.mood}</p>`;
+        albumGrid.append(albumCard);
+      });
+
+      function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainder = String(seconds % 60).padStart(2, "0");
+        return `${minutes}:${remainder}`;
+      }
+
+      function setTrack(index, autoplay = true) {
+        currentTrack = (index + tracks.length) % tracks.length;
+        const track = tracks[currentTrack];
+        elapsed = 0;
+        playerTitle.textContent = track.title;
+        playerArtist.textContent = track.artist;
+        playerArt.className = `mini-art art ${track.art}`;
+        playerArt.textContent = track.symbol;
+        playerArt.setAttribute("aria-label", `${track.title} cover art`);
+        seek.max = String(track.duration);
+        seek.value = "0";
+        elapsedText.textContent = "0:00";
+        durationText.textContent = formatTime(track.duration);
+        isPlaying = autoplay;
+        updatePlayback();
+        if (autoplay) {
+          playerAnnouncement.textContent = `Now playing ${track.title} by ${track.artist}. Preview player; audio is not connected.`;
+        }
+      }
+
+      function updatePlayback() {
+        playToggle.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
+        playIcon.innerHTML = isPlaying
+          ? '<path d="M6 5h4v14H6V5Zm8 0h4v14h-4V5Z" />'
+          : '<path d="M8 5v14l11-7L8 5Z" />';
+      }
+
+      function filterTracks() {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+        albumGrid.querySelectorAll(".album-card").forEach((card) => {
+          const matchesGenre = activeGenre === "All" || card.dataset.genre === activeGenre;
+          const matchesSearch = !query || card.dataset.searchText.includes(query);
+          const isVisible = matchesGenre && matchesSearch;
+          card.hidden = !isVisible;
+          if (isVisible) visibleCount += 1;
+        });
+        quickGrid.querySelectorAll(".quick-card").forEach((card) => {
+          card.hidden = Boolean(query) && !card.dataset.searchText.includes(query);
+        });
+        emptyState.classList.toggle("visible", visibleCount === 0);
+        sectionHeading.textContent = query ? `Search results for “${searchInput.value.trim()}”` : activeGenre === "All" ? "Made for your day" : `${activeGenre} picks`;
+      }
+
+      document.querySelectorAll(".genre-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          activeGenre = chip.dataset.genre;
+          document.querySelectorAll(".genre-chip").forEach((item) => {
+            item.setAttribute("aria-pressed", String(item === chip));
+          });
+          filterTracks();
+        });
+      });
+
+      searchInput.addEventListener("input", filterTracks);
+      document.querySelector("[data-search-focus]").addEventListener("click", () => searchInput.focus());
+
+      document.querySelectorAll("[data-view]").forEach((button) => {
+        button.addEventListener("click", () => {
+          if (button.dataset.view === "library") {
+            sectionHeading.textContent = "Your library";
+            searchInput.value = "";
+            activeGenre = "All";
+            document.querySelectorAll(".genre-chip").forEach((chip) => {
+              chip.setAttribute("aria-pressed", String(chip.dataset.genre === "All"));
+            });
+            filterTracks();
+            sectionHeading.textContent = "Your library";
+          } else {
+            searchInput.value = "";
+            activeGenre = "All";
+            document.querySelectorAll(".genre-chip").forEach((chip) => {
+              chip.setAttribute("aria-pressed", String(chip.dataset.genre === "All"));
+            });
+            filterTracks();
+            document.querySelector("#greeting").textContent = "Good evening";
+          }
+          document.querySelectorAll(".nav-link[data-view]").forEach((link) => {
+            if (link === button) link.setAttribute("aria-current", "page");
+            else link.removeAttribute("aria-current");
+          });
+        });
+      });
+
+      function playSelected(card) {
+        setTrack(Number(card.dataset.track));
+      }
+
+      quickGrid.addEventListener("click", (event) => {
+        const card = event.target.closest("[data-track]");
+        if (card) playSelected(card);
+      });
+
+      albumGrid.addEventListener("click", (event) => {
+        const card = event.target.closest(".album-card");
+        if (card) playSelected(card);
+      });
+
+      albumGrid.addEventListener("keydown", (event) => {
+        if ((event.key === "Enter" || event.key === " ") && event.target.matches(".album-card")) {
+          event.preventDefault();
+          playSelected(event.target);
+        }
+      });
+
+      playToggle.addEventListener("click", () => {
+        isPlaying = !isPlaying;
+        updatePlayback();
+        playerAnnouncement.textContent = isPlaying ? `Playing ${tracks[currentTrack].title}. Preview player; audio is not connected.` : "Playback paused.";
+      });
+
+      document.querySelector("#previous-track").addEventListener("click", () => setTrack(currentTrack - 1));
+      document.querySelector("#next-track").addEventListener("click", () => setTrack(currentTrack + 1));
+
+      seek.addEventListener("input", () => {
+        elapsed = Number(seek.value);
+        elapsedText.textContent = formatTime(elapsed);
+      });
+
+      window.setInterval(() => {
+        if (!isPlaying) return;
+        elapsed = Math.min(elapsed + 1, tracks[currentTrack].duration);
+        seek.value = String(elapsed);
+        elapsedText.textContent = formatTime(elapsed);
+        if (elapsed >= tracks[currentTrack].duration) setTrack(currentTrack + 1);
+      }, 1000);
+
+      document.querySelector(".like-button").addEventListener("click", (event) => {
+        const button = event.currentTarget;
+        const saved = button.getAttribute("aria-pressed") === "true";
+        button.setAttribute("aria-pressed", String(!saved));
+        button.setAttribute("aria-label", saved ? `Save ${tracks[currentTrack].title}` : `Remove ${tracks[currentTrack].title} from liked songs`);
+        playerAnnouncement.textContent = saved ? "Removed from liked songs." : "Added to liked songs.";
+      });
+
+      document.querySelector("#show-all").addEventListener("click", (event) => {
+        event.preventDefault();
+        document.querySelector('[data-genre="All"]').click();
+      });
+
+      setTrack(0, false);
+    </script>
+  </body>
+</html>
