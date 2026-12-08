@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A warm welcome to a little corner of the internet."
+    />
+    <title>Welcome</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family:
+          "Segoe UI", "Helvetica Neue", sans-serif;
+        color: #f0f5f0;
+        background: #050806;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background: #050806;
+      }
+
+      main {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        overflow: hidden;
+        padding: 48px 24px;
+        background:
+          radial-gradient(ellipse at 50% 48%, rgb(10 25 15 / 78%), transparent 58%),
+          #050806;
+      }
+
+      .text-background {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .welcome {
+        position: relative;
+        z-index: 1;
+        width: min(100%, 700px);
+        text-align: center;
+      }
+
+      .mark {
+        display: grid;
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 28px;
+        place-items: center;
+        border: 1px solid rgb(85 255 130 / 34%);
+        border-radius: 18px;
+        background: rgb(26 72 39 / 38%);
+        box-shadow: 0 0 38px rgb(42 255 100 / 13%);
+        color: #55ff82;
+        font-size: 26px;
+      }
+
+      .eyebrow {
+        margin: 0 0 18px;
+        color: #89d79b;
+        font-family: "Courier New", monospace;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: "Courier New", monospace;
+        font-size: clamp(58px, 13vw, 112px);
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        line-height: 0.98;
+      }
+
+      .glitch {
+        position: relative;
+        display: block;
+        width: fit-content;
+        margin: 0 auto;
+        color: #f4fff5;
+        text-shadow: 0 0 24px rgb(85 255 130 / 24%);
+      }
+
+      .glitch::before,
+      .glitch::after {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        color: #55ff82;
+        content: attr(data-text);
+        clip-path: inset(0 0 0 0);
+        pointer-events: none;
+      }
+
+      .glitch::before {
+        animation: glitch-a 3.2s steps(1, end) infinite;
+        text-shadow: -3px 0 #fff;
+      }
+
+      .glitch::after {
+        color: #c6ffd2;
+        animation: glitch-b 2.7s steps(1, end) infinite;
+        text-shadow: 3px 0 #55ff82;
+      }
+
+      @keyframes glitch-a {
+        0%, 88%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+        89% { clip-path: inset(18% 0 62% 0); transform: translate(-4px, 1px); }
+        91% { clip-path: inset(58% 0 22% 0); transform: translate(3px, -1px); }
+        93% { clip-path: inset(0 0 100% 0); transform: translate(0); }
+        96% { clip-path: inset(42% 0 40% 0); transform: translate(2px); }
+      }
+
+      @keyframes glitch-b {
+        0%, 83%, 100% { clip-path: inset(100% 0 0 0); transform: translate(0); }
+        84% { clip-path: inset(68% 0 12% 0); transform: translate(4px, -1px); }
+        87% { clip-path: inset(28% 0 52% 0); transform: translate(-2px, 1px); }
+        90% { clip-path: inset(100% 0 0 0); transform: translate(0); }
+        94% { clip-path: inset(12% 0 70% 0); transform: translate(-3px); }
+      }
+
+      .welcome-word {
+        display: block;
+        margin-top: 16px;
+        color: #55ff82;
+        font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+        font-size: clamp(15px, 3vw, 21px);
+        font-weight: 500;
+        letter-spacing: 0.42em;
+        text-indent: 0.42em;
+        text-shadow: 0 0 20px rgb(85 255 130 / 42%);
+      }
+
+      .intro {
+        max-width: 390px;
+        margin: 24px auto 30px;
+        color: #a4b0a7;
+        font-size: 15px;
+        line-height: 1.7;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 24px;
+        border: 1px solid #55ff82;
+        border-radius: 4px;
+        background: #55ff82;
+        box-shadow: 0 0 28px rgb(85 255 130 / 24%);
+        color: #07100a;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        transition:
+          box-shadow 160ms ease,
+          transform 160ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 38px rgb(85 255 130 / 48%);
+      }
+
+      .button:focus-visible {
+        outline: 3px solid #b5ffc7;
+        outline-offset: 4px;
+      }
+
+      .note {
+        margin: 40px 0 0;
+        color: #66756a;
+        font-family: "Courier New", monospace;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .glitch::before,
+        .glitch::after {
+          animation: none;
+        }
+
+        .glitch::before,
+        .glitch::after {
+          display: none;
+        }
+
+        .button {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas class="text-background" aria-hidden="true"></canvas>
+      <section class="welcome" aria-labelledby="welcome-title">
+        <div class="mark" aria-hidden="true">✳</div>
+        <p class="eyebrow">Signal found · you’re right on time</p>
+        <h1 id="welcome-title" aria-label="Bunny, welcome">
+          <span class="glitch" data-text="BUNNY" aria-hidden="true">BUNNY</span>
+          <span class="welcome-word" aria-hidden="true">WELCOME</span>
+        </h1>
+        <p class="intro">
+          A little glitch in the ordinary. You made it — come on in.
+        </p>
+        <a class="button" href="/results.html?view=music">ENTER THE GARDEN <span aria-hidden="true">&nbsp;↗</span></a>
+        <p class="note">[ CONNECTION ESTABLISHED ]</p>
+      </section>
+    </main>
+    <script>
+      const canvas = document.querySelector(".text-background");
+      const context = canvas.getContext("2d", { alpha: true });
+
+      if (!context) {
+        console.error("The animated text background could not get a 2D canvas context.");
+      } else {
+        const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const phrases = ["BUNNY", "BUNNY", "01001", "WELCOME", "✳", "∴", "⌁"];
+        const colors = [
+          "#f4a8c8",
+          "#f7bfd5",
+          "#efa0c2",
+          "#ffd0e1",
+          "#f3b2cd",
+          "#f8c5d9",
+          "#9fc5ff",
+          "#f7f8ff",
+        ];
+        const layers = [
+          { size: 11, opacity: 0.13, speed: 8, density: 0.00012 },
+          { size: 15, opacity: 0.2, speed: 17, density: 0.000085 },
+          { size: 20, opacity: 0.28, speed: 29, density: 0.000045 },
+        ];
+        let particles = [];
+        let width = 0;
+        let height = 0;
+        let frame = 0;
+        let previousTime = 0;
+
+        function createParticle(layer) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = layer.speed * (0.55 + Math.random() * 0.9);
+          return {
+            x: Math.random() * width,
+            y: Math.random() * height,
+            text: phrases[Math.floor(Math.random() * phrases.length)],
+            color: colors[Math.floor(Math.random() * colors.length)],
+            layer,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            phase: Math.random() * Math.PI * 2,
+            nextChange: 1500 + Math.random() * 4000,
+          };
+        }
+
+        function resize() {
+          const bounds = canvas.getBoundingClientRect();
+          const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+          width = bounds.width;
+          height = bounds.height;
+          canvas.width = Math.round(width * pixelRatio);
+          canvas.height = Math.round(height * pixelRatio);
+          context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+          particles = layers.flatMap((layer) => {
+            const count = Math.min(
+              Math.round(width * height * layer.density),
+              window.innerWidth < 600 ? 30 : 65,
+            );
+            return Array.from({ length: count }, () => createParticle(layer));
+          });
+          draw();
+        }
+
+        function draw(time = 0) {
+          context.clearRect(0, 0, width, height);
+          const delta = Math.max(0, Math.min((time - previousTime) / 1000, 0.05));
+          previousTime = time;
+          const motionScale = motionPreference.matches ? 0.25 : 1.25;
+          const waveAmplitude = motionPreference.matches ? 2 : 9;
+
+          for (const particle of particles) {
+            const { layer } = particle;
+            if (time > particle.nextChange) {
+              particle.text = phrases[Math.floor(Math.random() * phrases.length)];
+              particle.nextChange = time + 1500 + Math.random() * 4000;
+            }
+            particle.x += particle.vx * delta * motionScale;
+            particle.y += particle.vy * delta * motionScale;
+            const wave = Math.sin(time * 0.00045 + particle.phase) * waveAmplitude;
+            const margin = 60;
+
+            if (particle.x < -margin) particle.x = width + margin;
+            if (particle.x > width + margin) particle.x = -margin;
+            if (particle.y < -margin) particle.y = height + margin;
+            if (particle.y > height + margin) particle.y = -margin;
+
+            context.font = `600 ${layer.size}px "Courier New", monospace`;
+            context.globalAlpha = layer.opacity;
+            context.fillStyle = particle.color;
+            context.fillText(particle.text, particle.x + wave, particle.y);
+          }
+          context.globalAlpha = 1;
+        }
+
+        function animate(time) {
+          draw(time);
+          if (!document.hidden) {
+            frame = window.requestAnimationFrame(animate);
+          }
+        }
+
+        function updateMotion() {
+          window.cancelAnimationFrame(frame);
+          previousTime = 0;
+          if (!document.hidden) {
+            frame = window.requestAnimationFrame(animate);
+          }
+        }
+
+        window.addEventListener("resize", resize, { passive: true });
+        motionPreference.addEventListener("change", updateMotion);
+        document.addEventListener("visibilitychange", updateMotion);
+        resize();
+        updateMotion();
+      }
+    </script>
+  </body>
+</html>
